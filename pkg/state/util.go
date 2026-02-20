@@ -61,6 +61,12 @@ func normalizeChart(basePath, chart string) string {
 	if !isLocalChart(chart) || filepath.IsAbs(chart) {
 		return chart
 	}
+	// Avoid double-prefixing when the chart path already starts with basePath.
+	// This can happen when normalizeChart is called multiple times on the same path
+	// (e.g. once during chart preparation and again during diff/sync).
+	if basePath != "" && basePath != "." && strings.HasPrefix(chart, basePath+string(filepath.Separator)) {
+		return chart
+	}
 	return filepath.Join(basePath, chart)
 }
 
